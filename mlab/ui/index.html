@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Merphos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="bar">
+  <button id="runall" title="Run all cells (⌘⇧↩)">Run all</button>
+  <button id="stop" title="Stop (⌘.)" disabled>Stop</button>
+  <button id="data" title="Open the Merphos Data folder in Finder. Every .csv file you put here is ready to use as a variable named after the file (Auto.csv becomes Auto)">Data folder</button>
+  <button id="save" title="Save everything now (⌘S). Your work is also saved automatically as you type.">Save</button>
+  <button id="restart" title="Restart: clears all variables (⌘⇧R)">Restart</button>
+  <span id="status"><i id="dot" class="starting"></i><span id="statustext">Loading libraries…</span></span>
+</header>
+<main id="nb"></main>
+<div id="toast" hidden></div>
+<script src="vendor/cm.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
