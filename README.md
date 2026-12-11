@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/icon.png" width="160" alt="Merphos logo"></p>
+
 # Merphos
 
 A minimal, noise-free Python notebook for machine learning on Apple Silicon Macs.
