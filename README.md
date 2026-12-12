@@ -13,11 +13,23 @@ A minimal, noise-free Python notebook for machine learning on Apple Silicon Macs
 
 Your notebook and data stay on your Mac. The first launch downloads the libraries (about 1 GB); after that it works offline.
 
-## Requirements
+## Install
 
-Apple Silicon Mac, macOS 14 or newer, and [uv](https://docs.astral.sh/uv/) to build.
+Open Terminal and paste:
+
+```bash
+curl -fsSL https://github.com/ttaippu/merphos/releases/latest/download/install.sh | bash
+```
+
+Merphos goes to Applications and opens. To update, run the same line again; your notebook and data stay.
+
+Or download [Merphos.dmg](https://github.com/ttaippu/merphos/releases/latest/download/Merphos.dmg) and drag Merphos to Applications. The app is not notarized by Apple, so macOS blocks the first open: go to System Settings, Privacy & Security, and click Open Anyway.
+
+Needs an Apple Silicon Mac with macOS 14 or newer.
 
 ## Build
+
+Building needs [uv](https://docs.astral.sh/uv/).
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install pillow
@@ -25,6 +37,8 @@ PYTHON=.venv/bin/python packaging/build_app.sh
 ```
 
 This creates `~/Applications/Merphos.app`. It is unsigned, so approve it once if macOS asks.
+
+`packaging/release.sh` builds the release files into `dist/` (the zip the installer downloads, the DMG and `install.sh`). Publish them with `gh release create v1.0 dist/*`.
 
 ## Shortcuts
 
