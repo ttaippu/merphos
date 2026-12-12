@@ -226,7 +226,7 @@ class Runner:
             from matplotlib.ticker import MaxNLocator
             for ax in fig.axes:
                 for axis in (ax.xaxis, ax.yaxis):
-                    if type(getattr(axis, "converter", None)).__name__ == "StrCategoryConverter" \
+                    if type(axis.get_converter()).__name__ == "StrCategoryConverter" \
                             and len(axis.get_majorticklocs()) > 20:
                         axis.set_major_locator(MaxNLocator(nbins=10, integer=True))
         except Exception:  # never let cosmetics break a plot

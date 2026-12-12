@@ -83,7 +83,14 @@ function paint(rec) {
     parts.push(img);
   }
   for (const w of out.warnings || []) parts.push(line("warn", w));
-  if (out.error) parts.push(line("err", out.error));
+  if (out.error) {
+    parts.push(line("err", out.error));
+    const b = document.createElement("button");
+    b.className = "askerr";
+    b.textContent = "Ask Claude";
+    b.onclick = () => askClaude("Why does this cell give this error, and how do I fix it?", data.id);
+    parts.push(b);
+  }
   box.replaceChildren(...parts);
 }
 function line(cls, text) { const d = document.createElement("div"); d.className = cls; d.textContent = text; return d; }
@@ -167,6 +174,7 @@ window.mlab = {
       case "cell": { const r = cells.get(ev.id); if (r) { r.data.state = ev.state; paint(r); updateBar(); } break; }
       case "out": setStreamText(ev.id, ev.text); break;
       case "done": { const r = cells.get(ev.id); if (r) { r.data = { ...ev.cell, source: r.data.source }; paint(r); updateBar(); } break; }
+      case "claude": onClaude(ev); break;
       case "stale": for (const id of ev.ids) { const r = cells.get(id); if (r) { r.data.stale = true; paint(r); } } break;
     }
   },
@@ -206,6 +214,8 @@ async function runAll() {
   call("run_all");
 }
 window.addEventListener("keydown", async (e) => {
+  if (e.metaKey && e.key.toLowerCase() === "l") { e.preventDefault(); e.stopPropagation(); toggleClaude(); return; }
+  if (e.target.closest && e.target.closest("#claude")) return;  // typing to Claude never runs or deletes cells
   if (!e.metaKey) {
     if (e.key === "Enter" && e.shiftKey && focusedId) { e.preventDefault(); e.stopPropagation(); shiftEnter(); }
     return;

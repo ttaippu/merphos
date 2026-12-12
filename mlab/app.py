@@ -7,6 +7,7 @@ import time
 
 from . import installer, paths
 from .api import Api
+from .claude_chat import ClaudeChat
 from .session import Session
 
 UI = paths.PKG / "ui"
@@ -17,6 +18,7 @@ class Bridge(Api):
 
     def __init__(self, on_retry):
         self._s = None
+        self._chat = None
         self._on_retry = on_retry
 
     def retry_setup(self):
@@ -81,6 +83,7 @@ def main(argv):
     def open_notebook():
         sess = Session(paths.HOME, sys.executable, emit, preload, paths.DATA)
         bridge._s = holder["session"] = sess
+        bridge._chat = holder["chat"] = ClaudeChat(paths.HOME, emit)
         sess.start()
 
     def setup_then_open():
@@ -103,6 +106,8 @@ def main(argv):
     window.events.closing += lambda: holder.get("session") and holder["session"].flush_save()
 
     webview.start(boot, private_mode=False, storage_path=str(paths.HOME / "webview"))
+    if holder.get("chat"):
+        holder["chat"].stop()
     if holder.get("session"):
         holder["session"].shutdown()
     os._exit(0)
@@ -116,6 +121,7 @@ def dev(preload, port):
     sess = Session(paths.HOME, sys.executable, lambda ev: events.publish(ev), preload, paths.DATA)
     bridge = Bridge(lambda: None)
     bridge._s = sess
+    bridge._chat = ClaudeChat(paths.HOME, lambda ev: events.publish(ev))
     serve(bridge, events, port)
     sess.start()
     print(f"Merphos dev UI: http://127.0.0.1:{port}/  (home: {paths.HOME})", flush=True)

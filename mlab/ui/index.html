@@ -7,17 +7,39 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="spark" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="12" y1="12" x2="11.63" y2="1.41"/><line x1="12" y1="12" x2="16.67" y2="5.26"/><line x1="12" y1="12" x2="20.95" y2="7.53"/><line x1="12" y1="12" x2="20.66" y2="13.56"/><line x1="12" y1="12" x2="20.40" y2="18.78"/><line x1="12" y1="12" x2="13.93" y2="19.56"/><line x1="12" y1="12" x2="9.47" y2="21.88"/><line x1="12" y1="12" x2="5.00" y2="17.65"/><line x1="12" y1="12" x2="1.57" y2="13.87"/><line x1="12" y1="12" x2="4.84" y2="8.42"/><line x1="12" y1="12" x2="6.53" y2="4.11"/></g></symbol></svg>
 <header id="bar">
   <button id="runall" title="Run all cells (⌘⇧↩)">Run all</button>
   <button id="stop" title="Stop (⌘.)" disabled>Stop</button>
   <button id="data" title="Open the Merphos Data folder in Finder. Every .csv file you put here is ready to use as a variable named after the file (Auto.csv becomes Auto)">Data folder</button>
   <button id="save" title="Save everything now (⌘S). Your work is also saved automatically as you type.">Save</button>
   <button id="restart" title="Restart: clears all variables (⌘⇧R)">Restart</button>
+  <button id="ask" title="Ask Claude about your code (⌘L)"><svg class="spark" aria-hidden="true"><use href="#spark"/></svg>Claude</button>
   <span id="status"><i id="dot" class="starting"></i><span id="statustext">Loading libraries…</span></span>
 </header>
+<div id="split">
 <main id="nb"></main>
+<div id="resizer" role="separator" aria-orientation="vertical" title="Drag to resize · double-click to reset" hidden></div>
+<aside id="claude" hidden>
+  <div class="head"><svg class="spark" aria-hidden="true"><use href="#spark"/></svg><b>Claude</b><select id="model" title="Which Claude model answers" aria-label="Model">
+      <option value="haiku">Haiku · fastest</option><option value="sonnet" selected>Sonnet · balanced</option><option value="opus">Opus · strongest</option>
+    </select><button id="newchat" title="Forget this chat">New chat</button><button id="closechat" title="Close (⌘L)">✕</button></div>
+  <div id="messages"><div id="hello"><svg class="spark" aria-hidden="true"><use href="#spark"/></svg><p>How can I help?</p><small>Sending shares your code and output with Anthropic.</small></div></div>
+  <form id="askform">
+    <div id="ref" hidden><pre id="reftext"></pre><button type="button" id="refclear" title="Remove selection">✕</button></div>
+    <div class="row">
+      <textarea id="question" rows="1" placeholder="What's wrong with this code?"></textarea>
+      <button type="submit" id="send" aria-label="Send" title="Send (↩)"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="go" d="M8 13V3.5M3.8 7.4 8 3.2l4.2 4.2"/><rect class="halt" x="4.5" y="4.5" width="7" height="7" rx="1.2"/></svg></button>
+    </div>
+  </form>
+</aside>
+</div>
 <div id="toast" hidden></div>
+<div id="selmenu" hidden role="menu">
+  <button data-act="ask">Ask Claude</button><button data-act="explain">Explain</button><button data-act="fix">Fix</button><button data-act="copy">Copy</button>
+</div>
 <script src="vendor/cm.js"></script>
 <script src="app.js"></script>
+<script src="chat.js"></script>
 </body>
 </html>

@@ -88,3 +88,8 @@ def test_text_axis_with_many_values_is_thinned(real):
     assert out["error"] is None and len(out["images"]) == 1
     out = real.run("t2", "plt.scatter(vals, list(range(300))); ax = plt.gca(); plt.show()\nlen(ax.get_xticks())")
     assert out["error"] is None and int(out["text"]) <= 15, out
+
+
+def test_plain_plot_shows_no_warning(real):
+    out = real.run("w", 'pd.DataFrame({"a": [1, 2], "b": [3, 4]}).plot.scatter(x="a", y="b")')
+    assert out["error"] is None and not out["warnings"]

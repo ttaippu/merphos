@@ -2,8 +2,35 @@
 
 
 class Api:
-    def __init__(self, session):
+    def __init__(self, session, chat=None):
         self._s = session
+        self._chat = chat
+
+    def ask_claude(self, question, current_id, sources, selection=None):
+        for cid, text in (sources or {}).items():
+            self._s.set_source(cid, text)   # Claude must see what is on screen
+        self._chat.ask(question, self._s.get_state()["cells"], current_id, selection)
+
+    def agent_model(self):
+        return self._chat.model
+
+    def set_agent_model(self, name):
+        return self._chat.set_model(name)
+
+    def claude_width(self):
+        return self._chat.width
+
+    def set_claude_width(self, pixels):
+        self._chat.set_width(pixels)
+
+    def claude_login(self):
+        self._chat.login()
+
+    def stop_claude(self):
+        self._chat.stop()
+
+    def clear_claude(self):
+        self._chat.clear()
 
     def open_data_folder(self):
         import subprocess

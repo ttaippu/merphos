@@ -11,7 +11,11 @@ A minimal, noise-free Python notebook for machine learning on Apple Silicon Macs
 - Every `.csv` in `~/Documents/Merphos Data` is available as a variable named after the file
 - Its own private Python: it never touches the system Python
 
-Your notebook and data stay on your Mac. The first launch downloads the libraries (about 1 GB); after that it works offline.
+Your notebook and data stay on your Mac, with one exception you control: the Claude panel. The first launch downloads the libraries (about 1 GB); after that everything except the Claude panel works offline.
+
+## Ask Claude
+
+⌘L opens a side panel where you can ask Claude about your code and errors. Select code or output to get a small menu: Ask Claude, Explain, Fix, Copy. It uses the [Claude Code](https://claude.com/claude-code) command-line tool and your Claude plan, so install it and sign in first. When you press Send, your cells and their text output go to Anthropic; plots and data files are not sent, though output that prints data is. Drag the panel's left edge to resize it. Pick Haiku, Sonnet (the default) or Opus at the top of the panel; stronger models use more of your plan. Claude gets no tools: it cannot edit cells, run code or read files.
 
 ## Requirements
 
@@ -36,5 +40,6 @@ This creates `~/Applications/Merphos.app`. It is unsigned, so approve it once if
 | Delete cell / undo | ⌘⇧⌫ / ⌘Z |
 | Stop / Restart | ⌘. / ⌘⇧R |
 | Save | ⌘S |
+| Claude panel | ⌘L |
 
 The preloaded imports live in `~/Library/Application Support/MLab/preload.py`.
