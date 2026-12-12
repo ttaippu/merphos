@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 DEST="${1:-$HOME/Applications/Merphos.app}"
 PY="${PYTHON:-python3}"
-UV="${UV:-$HOME/.local/bin/uv}"
+UV="${UV:-$(command -v uv || echo "$HOME/.local/bin/uv")}"
 
 rm -rf "$DEST"
 mkdir -p "$DEST/Contents/MacOS" "$DEST/Contents/Resources"

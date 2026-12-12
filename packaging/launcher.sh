@@ -8,6 +8,8 @@ export UV_CACHE_DIR="$HOME_DIR/cache" UV_PYTHON_INSTALL_DIR="$HOME_DIR/python" U
 ENV="$HOME_DIR/env"
 BASE_ID="$(shasum "$RES/requirements-base.lock" | cut -c1-16)-py313"
 mkdir -p "$HOME_DIR"
+# A browser download marks every file as quarantined; once the app itself is approved, unblock its bundled uv.
+xattr -d com.apple.quarantine "$RES/uv" 2>/dev/null || true
 
 if [ "$(cat "$ENV/.mlab-base" 2>/dev/null)" != "$BASE_ID" ]; then
   # First launch only (about 15 seconds): standalone Python + the small window library.
