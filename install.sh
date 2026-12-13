@@ -40,6 +40,6 @@ xattr -dr com.apple.quarantine "$APP" 2>/dev/null || true
 
 echo "Installed $APP"
 if [ -z "${MERPHOS_NO_OPEN:-}" ]; then
-  echo "Opening Merphos. The first start downloads the libraries (about 1 GB), after that it works offline."
+  echo "Opening Merphos. The first start downloads the libraries (about 1.2 GB), after that it works offline."
   open "$APP"
 fi

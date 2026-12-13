@@ -8,3 +8,9 @@ scikit-learn
 torch
 ISLP>=0.6
 pywebview
+transformers
+datasets
+accelerate
+sentencepiece
+torchvision
+openpyxl

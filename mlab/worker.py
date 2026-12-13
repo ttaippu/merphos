@@ -25,6 +25,8 @@ import time
 import warnings
 
 os.environ.setdefault("MPLBACKEND", "Agg")
+os.environ.setdefault("HF_HUB_VERBOSITY", "error")        # no "set a HF_TOKEN" notice under cells
+os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
 
 NS = {"__name__": "__main__", "__doc__": None}
 FIG_DPI = 200

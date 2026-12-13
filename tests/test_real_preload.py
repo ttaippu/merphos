@@ -93,3 +93,11 @@ def test_text_axis_with_many_values_is_thinned(real):
 def test_plain_plot_shows_no_warning(real):
     out = real.run("w", 'pd.DataFrame({"a": [1, 2], "b": [3, 4]}).plot.scatter(x="a", y="b")')
     assert out["error"] is None and not out["warnings"]
+
+
+def test_hugging_face_installed_and_works_offline(real):
+    out = real.run("hf", "import datasets, accelerate, sentencepiece, torchvision, openpyxl\n"
+                         "from transformers import BertConfig, BertModel, pipeline\n"
+                         "m = BertModel(BertConfig(hidden_size=16, num_hidden_layers=1, num_attention_heads=2, intermediate_size=16))\n"
+                         "m(torch.tensor([[1, 2, 3]])).last_hidden_state.shape")
+    assert out["error"] is None and "[1, 3, 16]" in out["text"], out

@@ -12,7 +12,7 @@ from .paths import HOME, PKG
 ENV = HOME / "env"
 CACHE = HOME / "cache"
 MARK = ENV / ".mlab-ready"
-EXPECTED_BYTES = 1.05e9       # what uv fetches for requirements.lock; drives the progress bar only
+EXPECTED_BYTES = 1.22e9       # what uv fetches for requirements.lock; drives the progress bar only
 RES = Path(os.environ.get("MLAB_RES") or PKG.parent / "packaging")
 
 
