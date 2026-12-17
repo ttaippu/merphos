@@ -30,11 +30,15 @@ function makeCell(data, atIndex) {
 
   const rec = { el, adder, data };
   let t = null;
+  const size = (doc) => el.classList.toggle("single", !doc.includes("\n"));
+  size(data.source);
   rec.editor = MLabCM.createEditor($(".editor", el), {
     doc: data.source,
     onChange: (doc) => {
       lastDeleted = null;
       rec.data.source = doc;
+      size(doc);
+      if (rec.took) { rec.took = null; $(".took", el).textContent = ""; }   // it timed the old code
       clearTimeout(t);
       t = setTimeout(() => call("set_source", data.id, doc), 50);
     },
@@ -42,8 +46,9 @@ function makeCell(data, atIndex) {
     onUpAtTop: () => { const i = order.indexOf(data.id); if (i > 0) { focusCell(order[i - 1], "end"); return true; } return false; },
     onDownAtBottom: () => { const i = order.indexOf(data.id); if (i < order.length - 1) { focusCell(order[i + 1], "start"); return true; } return false; },
   });
+  $(".editor", el).append(line("took", ""));
   $(".editor", el).addEventListener("focusin", () => setFocus(data.id));
-  $(".run", el).addEventListener("click", () => runCell(data.id));
+  $(".run", el).addEventListener("click", () => rec.data.state === "running" ? call("stop") : runCell(data.id));
   $(".del", el).addEventListener("click", () => deleteCell(data.id));
   $("button", adder).addEventListener("click", () => addCell(order.indexOf(data.id) + 1, true));
 
@@ -69,6 +74,8 @@ function paint(rec) {
   const { el, data } = rec;
   el.classList.toggle("running", data.state === "running");
   el.classList.toggle("queued", data.state === "queued");
+  $(".run", el).title = data.state === "running" ? "Stop (⌘.)" : "Run (⌘↩)";
+  $(".took", el).textContent = rec.took || "";
   const box = $(".output", el);
   const out = data.out;
   if (!out) { box.hidden = true; box.replaceChildren(); return; }
@@ -87,7 +94,7 @@ function paint(rec) {
     parts.push(line("err", out.error));
     const b = document.createElement("button");
     b.className = "askerr";
-    b.textContent = "Ask Claude";
+    b.append(spark(), "Ask Claude");
     b.onclick = () => askClaude("Why does this cell give this error, and how do I fix it?", data.id);
     parts.push(b);
   }
@@ -97,6 +104,8 @@ function line(cls, text) { const d = document.createElement("div"); d.className 
 function textBlock(text) {
   const pre = document.createElement("pre");
   const lines = text.split("\n");
+  // rows of equal length are a table: wrapping would scramble its columns
+  if (lines.some((l, i) => i > 1 && l.length > 30 && l.length === lines[i - 1].length && l.length === lines[i - 2].length)) pre.className = "table";
   if (lines.length <= MAX_LINES) { pre.textContent = text; return pre; }
   const wrap = document.createElement("div");
   pre.textContent = lines.slice(0, MAX_LINES).join("\n");
@@ -171,9 +180,9 @@ window.mlab = {
   onEvent(ev) {
     switch (ev.t) {
       case "status": setStatus(ev.state); break;
-      case "cell": { const r = cells.get(ev.id); if (r) { r.data.state = ev.state; paint(r); updateBar(); } break; }
+      case "cell": { const r = cells.get(ev.id); if (r) { r.data.state = ev.state; if (ev.state === "running") { r.started = Date.now(); r.took = null; } paint(r); updateBar(); } break; }
       case "out": setStreamText(ev.id, ev.text); break;
-      case "done": { const r = cells.get(ev.id); if (r) { r.data = { ...ev.cell, source: r.data.source }; paint(r); updateBar(); } break; }
+      case "done": { const r = cells.get(ev.id); if (r) { r.data = { ...ev.cell, source: r.data.source }; const ms = Date.now() - r.started; r.took = ms >= 1000 ? duration(ms) : null; paint(r); updateBar(); } break; }
       case "claude": onClaude(ev); break;
       case "stale": for (const id of ev.ids) { const r = cells.get(id); if (r) { r.data.stale = true; paint(r); } } break;
     }
@@ -183,31 +192,32 @@ function setStatus(s) {
   status = s;
   updateBar();
 }
+const duration = (ms) => ms < 10000 ? (ms / 1000).toFixed(1) + "s" : ms < 60000 ? Math.round(ms / 1000) + "s" : Math.floor(ms / 60000) + "m " + Math.floor(ms / 1000) % 60 + "s";
+let busySince = 0;
+setInterval(() => busySince && updateBar(), 1000);   // keeps the running time fresh
 function anyBusy() { return [...cells.values()].some(r => r.data.state !== "idle"); }
 function updateBar() {
   const busy = anyBusy();
+  busySince = busy ? busySince || Date.now() : 0;
+  const secs = Math.floor((Date.now() - busySince) / 1000);
   const dot = $("#dot"), txt = $("#statustext");
   dot.className = status === "starting" ? "starting" : busy ? "busy" : "";
-  txt.textContent = status === "starting" ? "Loading libraries…" : busy ? "Running" : "Ready";
+  txt.textContent = status === "starting" ? "Loading libraries…" : busy ? "Running" + (secs ? ` · ${secs < 60 ? secs + "s" : duration(secs * 1000)}` : "") : "Ready";
   $("#stop").disabled = !busy;
 }
 
 // ---------------------------------------------------------------- toolbar + shortcuts
 $("#runall").onclick = runAll;
 $("#stop").onclick = () => call("stop");
-$("#restart").onclick = () => call("restart");
+$("#restart").onclick = restart;
+function restart() { call("restart"); toast("Restarted · variables cleared"); }
 $("#save").onclick = saveNow;
 $("#data").onclick = () => call("open_data_folder");
-let saveTimer;
 async function saveNow() {
   const sources = {};
   for (const [id, r] of cells) sources[id] = r.editor.getDoc();
   const at = await call("save", sources);
-  const b = $("#save");
-  b.textContent = at ? "Saved ✓" : "Save failed";
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => (b.textContent = "Save"), 1800);
-  toast(at ? `Saved at ${at}` : "Could not save. Try again.");
+  toast(at ? `Saved at ${at.slice(0, 5)}` : "Could not save. Try again.");
 }
 async function runAll() {
   for (const [id, r] of cells) await call("set_source", id, r.editor.getDoc());
@@ -228,7 +238,7 @@ window.addEventListener("keydown", async (e) => {
   else if (k === "b" && e.shiftKey) addCell(Math.max(0, order.indexOf(focusedId)));
   else if (e.key === "Backspace" && e.shiftKey) focusedId && deleteCell(focusedId);
   else if (e.key === ".") call("stop");
-  else if (k === "r" && e.shiftKey) call("restart");
+  else if (k === "r" && e.shiftKey) restart();
   else if (k === "s" && !e.shiftKey) saveNow();
   else if (k === "z" && !e.shiftKey && lastDeleted) await restoreDeleted();
   else handled = false;

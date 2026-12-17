@@ -101,3 +101,8 @@ def test_hugging_face_installed_and_works_offline(real):
                          "m = BertModel(BertConfig(hidden_size=16, num_hidden_layers=1, num_attention_heads=2, intermediate_size=16))\n"
                          "m(torch.tensor([[1, 2, 3]])).last_hidden_state.shape")
     assert out["error"] is None and "[1, 3, 16]" in out["text"], out
+
+
+def test_tables_show_every_column(real):
+    out = real.run("wide", "pd.DataFrame(1.5, index=range(3), columns=[f'a_long_column_{i}' for i in range(12)])")
+    assert "..." not in out["text"] and "a_long_column_11" in out["text"].splitlines()[0], out

@@ -43,7 +43,7 @@ PYTHON=.venv/bin/python packaging/build_app.sh
 
 This creates `~/Applications/Merphos.app`. It is unsigned, so approve it once if macOS asks.
 
-`packaging/release.sh` builds the release files into `dist/` (the zip the installer downloads, the DMG and `install.sh`). Publish them with `gh release create v1.2 dist/*`.
+`packaging/release.sh` builds the release files into `dist/` (the zip the installer downloads, the DMG and `install.sh`). Publish them with `gh release create v1.3 dist/*`.
 
 ## Shortcuts
 

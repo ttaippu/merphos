@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds the release files into dist/: Merphos.zip (what install.sh downloads), Merphos.dmg and install.sh.
-# Publish: gh release create v1.2 dist/* --title "Merphos 1.2"
+# Publish: gh release create v1.3 dist/* --title "Merphos 1.3"
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT="$PWD/dist"

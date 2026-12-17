@@ -137,6 +137,9 @@ class Runner:
         pd = NS.get("pd")
         if pd is None:
             return
+        # pandas assumes an 80-character terminal and hides columns behind "..."; the window can scroll.
+        if pd.get_option("display.width") == 80 and pd.get_option("display.max_columns") in (0, 20):
+            pd.set_option("display.width", 250, "display.max_columns", 20)
         import functools
         original = pd.read_csv
 
